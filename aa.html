@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Parasitology & Virology Quiz</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #166534;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #991b1b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 40px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+            direction: ltr;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        /* Results Summary */
+        .results-card {
+            display: none;
+            background-color: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            text-align: center;
+            border-top: 5px solid var(--primary);
+        }
+
+        .results-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+        }
+
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: var(--bg-color);
+            padding: 15px 20px;
+            border-radius: 10px;
+            min-width: 120px;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .text-blue { color: var(--primary); }
+        .text-green { color: var(--correct-border); }
+        .text-red { color: var(--wrong-border); }
+
+        /* Quiz Question Card */
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+            font-size: 1rem;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+
+        .option-input {
+            margin-right: 15px;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            flex-shrink: 0;
+            accent-color: var(--primary);
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        /* Status Classes for Options */
+        .option-label.selected {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .option-label.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text);
+            font-weight: bold;
+        }
+
+        .option-label.wrong {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: var(--wrong-text);
+            text-decoration: line-through;
+        }
+
+        /* Feedback Text */
+        .feedback-text {
+            margin-top: 15px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            text-align: right;
+            direction: rtl;
+            display: none;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .feedback-text.correct {
+            display: block;
+            color: var(--correct-text);
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct-border);
+        }
+        .feedback-text.wrong {
+            display: block;
+            color: var(--wrong-text);
+            background-color: var(--wrong-bg);
+            border: 1px solid var(--wrong-border);
+        }
+
+        /* Buttons */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-restart {
+            background-color: #334155;
+            display: none;
+        }
+
+        .btn-restart:hover {
+            background-color: #0f172a;
+        }
+
+        @media (min-width: 640px) {
+            .btn {
+                width: auto;
+                min-width: 250px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>اختبار الطفيليات والفيروسات</h1>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <span class="progress-text" id="progressText">تمت الإجابة: 0 / 85</span>
+        </header>
+
+        <div class="results-card" id="resultsSummary">
+            <h2>النتيجة النهائية</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-value text-blue" id="scorePercent">0%</span>
+                    <span class="stat-label">النسبة المئوية</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value text-green" id="scoreCorrect">0</span>
+                    <span class="stat-label">إجابة صحيحة</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value text-red" id="scoreWrong">0</span>
+                    <span class="stat-label">إجابة خاطئة</span>
+                </div>
+            </div>
+            <button class="btn btn-restart" id="restartBtnTop" onclick="restartQuiz()" style="display:block;">إعادة الاختبار</button>
+        </div>
+
+        <div id="quizContainer">
+            </div>
+
+        <button class="btn btn-primary" id="submitBtn" onclick="submitQuiz()">تصحيح الإجابات</button>
+        <button class="btn btn-restart" id="restartBtnBottom" onclick="restartQuiz()">إعادة الاختبار</button>
+    </div>
+
+    <script>
+        // Data Structure mapping all 85 questions precisely with correct answers based on medical context
+        const quizData = [
+            { q: "1) Which characteristic is fundamentally unique to the Class Cestoda among other platyhelminths regarding their digestive system?", opts: ["a) The presence of a branched gastrovascular cavity.", "b) The use of bothria for nutrient ingestion.", "c) The total absence of an alimentary canal.", "d) A blind-ending intestine with no anus."], a: 2 },
+            { q: "2) When differentiating between Taenia saginata and Taenia solium using a gravid segment, which morphological feature is diagnostic for T. saginata?", opts: ["A. The presence of a rostellum with two rows of hooks.", "B. segment that is wider than it is long.", "C. A uterine stem with 15-30 lateral branches.", "D. A uterine stem with 7-13 lateral branches."], a: 2 },
+            { q: "3) How can the eggs of Taenia saginata be laboratory-differentiated from those of Taenia solium?", opts: ["A. By observing the size difference under light microscopy.", "B. By identifying the presence of a polar filament.", "C. By counting the number of hooklets inside the oncosphere.", "D. Through the use of the Ziehl-Neelsen stain."], a: 3 },
+            { q: "4) In the context of Taenia solium infection, why is the administration of Niclosamide generally avoided?", opts: ["A. It is ineffective against the adult stage of the worm.", "B. It causes the scolex to burrow deeper into the mucosa.", "C. It is highly toxic to the human liver when treating pork tapeworm.", "D. It disintegrates segments, potentially causing internal autoinfection."], a: 3 },
+            { q: "5) Which morphological feature of the Hymenolepis nana mature segment is a key identifier?", opts: ["A. The presence of a single, large ovary.", "B. A sac-like uterus filled with thousands of eggs.", "C. Four testes arranged in a horizontal line.", "D. Three testes arranged in a horizontal line."], a: 3 },
+            { q: "6) A patient is diagnosed with Cysticercosis. Which of the following describes the role of the human host in this specific pathological cycle?", opts: ["A. Accidental intermediate host.", "B. Paratenic host.", "C. Reservoir host.", "D. Definitive host."], a: 0 },
+            { q: "7) Internal autoinfection leading to cysticercosis in a human carrier of adult T. solium is most likely triggered by which event?", opts: ["A. Ingestion of Cysticercus cellulosa from undercooked pork.", "B. Anti-peristaltic movements carrying gravid segments to the stomach.", "C. The migration of proglottids through the intestinal wall.", "D. Poor hand hygiene after defecation."], a: 1 },
+            { q: "8) How does the transmission of Hymenolepis deminuta to humans typically occur?", opts: ["A. Accidental ingestion of infected rat fleas.", "B. Direct penetration of the skin by larvae.", "C. Ingestion of eggs in contaminated water.", "D. Eating undercooked beef containing larvae."], a: 0 },
+            { q: "9) What is the clinical rationale for administering a purgative following the treatment of intestinal tapeworms?", opts: ["A. To ensure the killed worm is expelled from the stool.", "B. To prevent the drug from being absorbed into the bloodstream.", "C. To neutralize the toxicity of Praziquantel.", "D. To stimulate the production of intestinal antibodies."], a: 0 },
+            { q: "10) In the morphology of Taenia saginata, which feature is notably absent on its head?", opts: ["A. Bothria.", "B. Suckers.", "C. Rostellum and hooks.", "D. A neck region."], a: 2 },
+            { q: "11) Where are the cysts most commonly located in a patient suffering from ocular cysticercosis?", opts: ["A. Attached to the optic nerve.", "B. In the subretinal space and conjunctiva.", "C. Within the vitreous humor.", "D. On the surface of the cornea."], a: 1 },
+            { q: "12) Why must treatment with Niclosamide for Hymenolepis nana be repeated after three weeks?", opts: ["A. To kill worms that emerge from the intestinal villi as cysticercoids.", "B. Because Niclosamide only kills the scolex, not the segments.", "C. To overcome the drug's low absorption rate in the jejunum.", "D. To prevent the development of drug resistance."], a: 0 },
+            { q: "13) Which imaging modality is considered superior for detecting non-calcified cysts and spinal involvement in cysticercosis?", opts: ["A. Ultrasonography of the abdomen.", "B. Computed Tomography (CT) scan.", "C. Standard X-ray imaging.", "D. Magnetic Resonance Imaging (MRI)."], a: 3 },
+            { q: "14) In the clinical management of cysticercosis, what is the purpose of administering corticosteroids three days prior to specific antiparasitic treatment?", opts: ["A. To reduce inflammatory reactions caused by dying larvae.", "B. To increase the permeability of the blood-brain barrier for Praziquantel.", "C. To prevent internal autoinfection during the larval kill-off.", "D. To weaken the parasite's protective tegument."], a: 0 },
+            { q: "15) What is the primary contraindication for the use of Albendazole in treating Taeniasis?", opts: ["A. Co-infection with Hymenolepis nana.", "B. Active cerebral cysticercosis.", "C. Pregnancy and children younger than 2 years.", "D. Patients with a history of beef allergies."], a: 2 },
+            { q: "16) Which part of the tapeworm body is responsible for the continuous production of new segments?", opts: ["A. The Gravid segments.", "B. The Mature segments.", "C. The Scolex.", "D. The Neck."], a: 3 },
+            { q: "17) Which symptom is specifically associated with the migration of Taenia saginata segments?", opts: ["A. Severe headache and convulsions.", "B. Blurred vision or total loss of sight.", "C. Acute muscular myositis.", "D. Worry and anxiety from segments exiting the anus."], a: 3 },
+            { q: "18) In the life cycle of Hymenolepis nana, why is an intermediate host usually not required?", opts: ["A. The parasite is a hermaphrodite and self-fertilizes in the soil.", "B. It only infects humans through direct skin contact.", "C. The eggs are only infective to children, who have a unique gut flora.", "D. The larvae can develop directly within the intestinal villi of the definitive host."], a: 3 },
+            { q: "19) What is the typical size range of the adult Hymenolepis nana worm?", opts: ["A. 1-3 mm.", "B. 1-3 cm.", "C. 4-6 meters.", "D. 10-20 cm."], a: 1 },
+            { q: "20) Which of the following is the definitive host for Taenia saginata?", opts: ["A. Man only.", "B. Cattle.", "C. Pigs.", "D. Both man and cattle."], a: 0 },
+            { q: "21) What diagnostic method is most appropriate for specifically identifying Taenia antigens in feces?", opts: ["A. Counting uterine branches.", "B. ELISA (Enzyme-Linked Immunosorbent assay).", "C. Ziehl-Neelsen stain.", "D. Computed Tomography."], a: 1 },
+            { q: "22) In the habitat of Taenia saginata, where exactly are the adult worms primarily found?", opts: ["A. The jejunum of the small intestine.", "B. The skeletal muscle tissue.", "C. The bile ducts of the liver.", "D. The large intestine."], a: 0 },
+            { q: "23) True or False: Taenia solium infection can be acquired by eating raw beef.", opts: ["A. False.", "B. True."], a: 0 },
+            { q: "24) Which drug is mentioned as causing the expulsion of T. solium but requires an anti-emetic to prevent autoinfection?", opts: ["A. Niclosamide.", "B. Praziquantel.", "C. Albendazole.", "D. Quinacrine (Atebrine)."], a: 0 },
+            { q: "25) The infective stage of Taenia saginata for humans is known as:", opts: ["A. Cysticercus cellulosa.", "B. Oncosphere.", "C. Cysticercus bovis.", "D. Embryonated egg."], a: 2 },
+            { q: "26) Which condition results from Hymenolepis nana neurotoxicity, particularly in children?", opts: ["A. Convulsions and dizziness.", "B. Muscle pain and myositis.", "C. Acute appendicitis.", "D. Intestinal obstruction."], a: 0 },
+            { q: "27) In the classification of tapeworms, those that present as adults in the human small intestine are termed:", opts: ["A. Commensal cestodes.", "B. Intestinal tapeworms.", "C. Tissue tapeworms.", "D. Accidental tapeworms."], a: 1 },
+            { q: "28) What is the primary diagnostic finding for confirming a Hymenolepis nana infection?", opts: ["A. Recovery of ova in feces.", "B. X-ray of the abdomen for calcified worms.", "C. Biopsy of the intestinal villi.", "D. Identifying gravid segments with 15-30 branches."], a: 0 },
+            { q: "29) In which region of Egypt is infection with S. mansoni typically absent due to the lack of its specific snail host?", opts: ["A. The Suez Canal region", "B. Lower Egypt", "C. The Delta region", "D. Upper Egypt"], a: 3 },
+            { q: "30) Which intermediate host is required for the lifecycle of S. haematobium?", opts: ["A. Bulinus truncatus", "B. Biomphalaria alexandrina", "C. Oncomelania snails", "D. Man"], a: 0 },
+            { q: "31) What is the specific infective stage of the blood fluke that penetrates human skin?", opts: ["A. Cercaria", "B. Metacercaria", "C. Miracidium", "D. Embryonated Egg"], a: 0 },
+            { q: "32) Adult S. haematobium worms primarily inhabit which part of the human body?", opts: ["A. Vesical plexus of the bladder", "B. The biliary ducts of the liver", "C. Mesenteric venules of the large intestine", "D. The pulmonary arteries"], a: 0 },
+            { q: "33) What clinical manifestation is associated with the 'invasion stage' of schistosomiasis?", opts: ["A. Katayama fever", "B. Hematuria", "C. Swimmer's itch", "D. Esophageal varices"], a: 2 },
+            { q: "34) During the migration stage, what is a common pulmonary symptom caused by the passage of cercariae through the lungs?", opts: ["A. Ascites", "B. Hydronephrosis", "C. Cough", "D. Hematemesis"], a: 2 },
+            { q: "35) What causes the formation of 'sandy patches' in the bladder of a patient with S. haematobium?", opts: ["A. Large granulomas in the rectum", "B. Active cercaria penetration", "C. Calcified eggs", "D. Ectopic lesions"], a: 2 },
+            { q: "36) Chronic urinary schistosomiasis is specifically linked to which type of malignancy?", opts: ["A. Adenocarcinoma of the colon", "B. Small cell lung cancer", "C. Hepatocellular carcinoma", "D. Squamous cell bladder cancer"], a: 3 },
+            { q: "37) In S. mansoni infections, how do eggs reach the liver to cause periportal fibrosis?", opts: ["A. They are ingested from contaminated water", "B. They are swept back via the bloodstream", "C. They penetrate the liver capsule from the peritoneum", "D. Adult worms migrate to the liver to lay eggs"], a: 1 },
+            { q: "38) Which complication of S. mansoni is directly responsible for potentially fatal hematemesis?", opts: ["A. Rupture of esophageal varices", "B. Pyonephrosis", "C. Intestinal ulceration", "D. Swimmer's itch"], a: 0 },
+            { q: "39) How do adult Schistosomes avoid being detected by the host's immune system?", opts: ["A. Changing their surface antigens every 24 hours", "B. Releasing toxins that kill all nearby white blood cells", "C. Incorporating host plasma proteins onto their tegument", "D. Residing inside host red blood cells"], a: 2 },
+            { q: "40) Why are repeated exposures to Schistosoma often more clinically severe?", opts: ["A. Exaggerated granulomatous responses due to immune sensitization", "B. Each exposure doubles the size of the adult worms", "C. The worms become resistant to Praziquantel", "D. The snail hosts become more infectious over time"], a: 0 },
+            { q: "41) Which diagnostic method is used to confirm S. haematobium by looking for eggs in a tissue sample?", opts: ["A. Bladder mucosal biopsy", "B. Sputum analysis", "C. Rectal biopsy", "D. Liver function test"], a: 0 },
+            { q: "42) What is the recommended standard treatment and dosage for schistosomiasis?", opts: ["A. Praziquantel 40 mg/kg as a single or divided dose", "B. Fouadin given once a week for a month", "C. Antimony tartarate until symptoms resolve", "D. Praziquantel 600 mg/kg daily for one week"], a: 0 },
+            { q: "43) Which of the following is NOT a component of the granuloma formed around Schistosoma eggs?", opts: ["A. Lymphocyte", "B. Red blood cell (Erythrocyte)", "C. Epithelioid cell", "D. Eosinophil"], a: 1 },
+            { q: "44) What estimated range of annual deaths is associated with schistosomiasis globally?", opts: ["A. 14,000 to 200,000", "B. 200 million", "C. Less than 1,000", "D. 1 million to 5 million"], a: 0 },
+            { q: "45) Which species' eggs are primarily excreted in the feces with a lateral spine?", opts: ["A. Schistosoma mansoni", "B. Schistosoma haematobium"], a: 0 },
+            { q: "46) What is the primary cause of hydronephrosis in a patient with urinary schistosomiasis?", opts: ["A. Calcification of the entire bladder", "B. Secondary bacterial infection of the bladder", "C. Adult worms blocking the ureters", "D. Egg deposition causing ureteric obstruction"], a: 3 },
+            { q: "47) Which of the following is an immunological test used in screening and confirming schistosomiasis?", opts: ["A. Urine assay", "B. ELISA", "C. Stool exam", "D. PCR"], a: 1 },
+            { q: "48) Who was the historical figure mostly associated with discovering the parasite causing Bilharziasis?", opts: ["A. David Bruce", "B. Theodor Bilharz"], a: 1 },
+            { q: "49) The term 'Katayama fever' refers to which clinical stage of the disease?", opts: ["A. Stage of tissue reaction", "B. Stage of migration", "C. Stage of egg deposition", "D. The invasion stage"], a: 1 },
+            { q: "50) What is the primary habitat of adult S. mansoni worms?", opts: ["A. Mesenteric venules of the large intestine", "B. The portal vein only", "C. The right ventricle of the heart", "D. Vesical plexus of the bladder"], a: 0 },
+            { q: "51) Which of the following describes the appearance of the cercariae stage?", opts: ["A. Segmented body", "B. Ciliated surface", "C. Forked tail", "D. Thick hard shell"], a: 2 },
+            { q: "52) What happens if S. haematobium eggs are passed in the urine/feces in other parts of the body?", opts: ["A. Ectopic lesions are produced", "B. They are always destroyed by the spleen", "C. The eggs transform back into cercariae", "D. The patient develops instant immunity"], a: 0 },
+            { q: "53) True or False: Ectopic lesions are common primarily with S. haematobium in Schistosomiasis.", opts: ["A. False", "B. True"], a: 1 },
+            { q: "54) A patient with S. mansoni presents with an enlarged liver and spleen. What is the clinical term for this?", opts: ["A. Hepatosplenomegaly", "B. Hydronephrosis", "C. Hematuria", "D. Pneumonitis"], a: 0 },
+            { q: "55) The granuloma in schistosomiasis is described as containing which of the following 'toxic products'?", opts: ["A. Antimony", "B. Egg products", "C. Parasite metabolites", "D. Snail waste"], a: 1 },
+            { q: "56) In the Delta region of Egypt, which species of snail is/are present?", opts: ["A. Both Bulinus and Biomphalaria", "B. Only Biomphalaria alexandrina", "C. Only Bulinus truncatus", "D. Neither snail species"], a: 0 },
+            { q: "57) What is the consequence of eggs being trapped in the bowel wall during an S. mansoni infection?", opts: ["A. Spontaneous healing within 24 hours", "B. Transformation of eggs into adult worms", "C. Thickening of the bowel wall and polyps", "D. Complete calcification of the colon"], a: 2 },
+            { q: "58) How many snail species of blood flukes are responsible for the vast majority of schistosomiasis cases globally?", opts: ["A. 3", "B. None", "C. 2", "D. 1"], a: 0 },
+            { q: "59) Which of the following describes the 'sandy patches' found in the bladder during chronic infection?", opts: ["A. Accumulations of adult worms", "B. Ectopic worm abscesses", "C. Calcified eggs in the bladder wall", "D. Active ulcers exuding blood"], a: 2 },
+            { q: "60) What morphological feature distinguishes the egg of Schistosoma mansoni from that of Schistosoma haematobium?", opts: ["A. Absence of a spine", "B. Terminal spine", "C. Presence of an operculum", "D. Lateral spine"], a: 3 },
+            { q: "61) Which of the following animals act as reservoir hosts for S. japonicum?", opts: ["A. Cattle and sheep", "B. Dogs and cats", "C. Pigs and horses", "D. Rodents and birds"], a: 1 },
+            { q: "62) Which clinical symptom results from the egg buildup in the walls of the intestine?", opts: ["A. Constipation", "B. Ulcer formation", "C. Intestinal obstruction", "D. Dysentery"], a: 1 },
+            { q: "63) What host category does 'Man' fall into for the H. heterophyes lifecycle?", opts: ["A. Paratenic host", "B. Intermediate host", "C. Accidental host", "D. Definitive host"], a: 3 },
+            { q: "64) What is the primary method for laboratory diagnosis of H. heterophyes?", opts: ["A. Sputum examination", "B. Recovery of eggs in feces", "C. Blood smear for larvae", "D. Urine sediment analysis"], a: 1 },
+            { q: "65) What defines the 'Migratory stage' of Schistosoma clinical pathogenesis?", opts: ["A. Adult worms living in the bile ducts", "B. Eggs being passed in the feces", "C. Cercariae swimming in water", "D. Young flukes causing tissue damage while moving through tissues"], a: 3 },
+            { q: "66) In severe cases, what specific complications can occur if H. heterophyes eggs reach the brain?", opts: ["A. Cerebral hemorrhage", "B. Hydrocephalus", "C. Encephalitis", "D. Meningitis"], a: 0 },
+            { q: "67) True or False: H. heterophyes is the largest trematode found in the human intestine.", opts: ["A. False", "B. True"], a: 0 },
+            { q: "68) What is the correct Scientific Nomenclature format for the parasite causing pinworm infection?", opts: ["A. Enterobius Vermicularis", "B. enterobius vermicularis", "C. Enterobius vermicularis", "D. Enterobius V."], a: 2 },
+            { q: "69) What is the primary site of attack for H. heterophyes flukes in the small intestine?", opts: ["A. Crypts of Lieberkuhn and villi", "B. Peyer's patches", "C. The serosal layer", "D. The muscularis externa"], a: 0 },
+            { q: "70) What is the characteristic shape of the adult H. heterophyes?", opts: ["A. Pear-shaped", "B. Thread-like", "C. Leaf-shaped", "D. Ribbon-like"], a: 0 },
+            { q: "71) What is the approximate length of the adult H. heterophyes residing in the intestine?", opts: ["A. 10-20 cm", "B. 50-60 cm", "C. 1-2 mm", "D. 1-2 cm"], a: 2 },
+            { q: "72) Which medication is considered the drug of choice for treating H. heterophyes infection?", opts: ["A. Mebendazole", "B. Chloroquine", "C. Praziquantel", "D. Metronidazole"], a: 2 },
+            { q: "73) What is the specific infective stage of H. heterophyes for the definitive host?", opts: ["A. Encysted metacercaria", "B. Embryonated egg", "C. Cercaria", "D. Miracidium"], a: 0 },
+            { q: "74) What is the significance of 'Flame cells' in the anatomy of a trematode?", opts: ["A. They are responsible for producing eggs", "B. They aid in the digestion of blood", "C. They are used for attachment to the host", "D. They form part of the excretory system"], a: 3 },
+            { q: "75) Which organism serves as the first intermediate host for H. heterophyes?", opts: ["A. Cyclops (Crustacean)", "B. Biomphalaria alexandrina (Snail)", "C. Pirenella conica (Snail)", "D. Mugil cephalus (Fish)"], a: 2 },
+            { q: "76) What is a unique reproductive characteristic of Schistosomes compared to most other trematodes?", opts: ["A. They reproduce asexually in the definitive host", "B. They reproduce only through asexual budding", "C. They have separate male and female individuals", "D. They are hermaphroditic"], a: 2 },
+            { q: "77) What is the infective stage of Fasciola species for humans and herbivorous animals?", opts: ["A. Miracidium", "B. Embryonated egg", "C. Encysted metacercaria", "D. Cercaria"], a: 2 },
+            { q: "78) A patient presents with biliary colic and jaundice. If Fasciola is suspected, which diagnostic method is most likely to visualize the adult worms directly within the biliary tree?", opts: ["A. Stool examination", "B. Ultrasound", "C. Duodenal intubation", "D. ELISA"], a: 1 },
+            { q: "79) According to the provided data, what was the estimated number of individuals infected by schistosomiasis in 2021?", opts: ["A. 251.4 million", "B. 200 million", "C. 500 million", "D. 1,400 to 200,000"], a: 0 },
+            { q: "80) In the context of symbiosis, how is commensalism distinguished from mutualism?", opts: ["A. Both organisms derive equal benefits from the association", "B. The organisms are of the same species living in the same habitat", "C. Only one organism benefits while the other is unaffected", "D. One organism benefits at the direct nutritional expense of the other"], a: 2 },
+            { q: "81) Under the phylum Platyhelminthes, which class is known for being unsegmented leaf-like flukes?", opts: ["A. Nematoda", "B. Protozoa", "C. Trematoda", "D. Cestoda"], a: 2 },
+            { q: "82) Which of these is a potential consequence of chronic Schistosoma infection in the liver?", opts: ["A. Hepatic fibrosis and portal hypertension", "B. Hydronephrosis", "C. Formation of liver cysts", "D. Complete calcification of the colon"], a: 0 },
+            { q: "83) Which of these parasites is categorized as a Temporary parasite?", opts: ["A. Entamoeba histolytica", "B. Pediculus (Lice)", "C. Soft ticks", "D. Enterobius vermicularis"], a: 2 },
+            { q: "84) In the life cycle of Toxoplasma gondii, what is the infective stage that is passed in cat feces?", opts: ["A. Miracidium", "B. Oocysts", "C. Rediae", "D. Metacercaria"], a: 1 },
+            { q: "85) Which type of fish primarily serves as the second intermediate host for H. heterophyes?", opts: ["A. Mugil and Tilapia", "B. Sardines and Tuna", "C. Cod and Haddock", "D. Salmon and Trout"], a: 0 }
+        ];
+
+        let answersState = new Array(quizData.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            
+            quizData.forEach((q, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `question-box-${qIndex}`;
+
+                const title = document.createElement('div');
+                title.className = 'question-text';
+                title.innerText = q.q;
+                card.appendChild(title);
+
+                const list = document.createElement('ul');
+                list.className = 'options-list';
+
+                q.opts.forEach((optText, oIndex) => {
+                    const li = document.createElement('li');
+                    li.className = 'option-item';
+
+                    const label = document.createElement('label');
+                    label.className = 'option-label';
+                    label.id = `label-${qIndex}-${oIndex}`;
+
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `q${qIndex}`;
+                    input.className = 'option-input';
+                    input.value = oIndex;
+                    input.onchange = () => handleSelect(qIndex, oIndex);
+
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'option-text';
+                    textSpan.innerText = optText;
+
+                    label.appendChild(input);
+                    label.appendChild(textSpan);
+                    li.appendChild(label);
+                    list.appendChild(li);
+                });
+
+                card.appendChild(list);
+
+                const feedback = document.createElement('div');
+                feedback.id = `feedback-${qIndex}`;
+                feedback.className = 'feedback-text';
+                card.appendChild(feedback);
+
+                container.appendChild(card);
+            });
+            updateProgress();
+        }
+
+        function handleSelect(qIndex, oIndex) {
+            answersState[qIndex] = oIndex;
+            
+            // Update styling for labels in this question
+            document.querySelectorAll(`input[name="q${qIndex}"]`).forEach(input => {
+                const label = document.getElementById(`label-${qIndex}-${input.value}`);
+                if (input.checked) {
+                    label.classList.add('selected');
+                } else {
+                    label.classList.remove('selected');
+                }
+            });
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answeredCount = answersState.filter(a => a !== null).length;
+            const total = quizData.length;
+            const percent = (answeredCount / total) * 100;
+            
+            document.getElementById('progressBar').style.width = `${percent}%`;
+            document.getElementById('progressText').innerText = `تمت الإجابة: ${answeredCount} / ${total}`;
+        }
+
+        function submitQuiz() {
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            quizData.forEach((q, qIndex) => {
+                const userAns = answersState[qIndex];
+                const feedbackEl = document.getElementById(`feedback-${qIndex}`);
+                
+                // Disable inputs
+                document.querySelectorAll(`input[name="q${qIndex}"]`).forEach(input => input.disabled = true);
+
+                const correctLabel = document.getElementById(`label-${qIndex}-${q.a}`);
+                correctLabel.classList.remove('selected');
+                correctLabel.classList.add('correct');
+
+                if (userAns === q.a) {
+                    correctCount++;
+                    feedbackEl.innerText = "✅ إجابة صحيحة";
+                    feedbackEl.className = "feedback-text correct";
+                } else {
+                    wrongCount++;
+                    if (userAns !== null) {
+                        const wrongLabel = document.getElementById(`label-${qIndex}-${userAns}`);
+                        wrongLabel.classList.remove('selected');
+                        wrongLabel.classList.add('wrong');
+                    }
+                    feedbackEl.innerText = "❌ إجابة خاطئة - الإجابة الصحيحة مظللة باللون الأخضر";
+                    feedbackEl.className = "feedback-text wrong";
+                }
+            });
+
+            const percent = Math.round((correctCount / quizData.length) * 100);
+
+            document.getElementById('scorePercent').innerText = `${percent}%`;
+            document.getElementById('scoreCorrect').innerText = correctCount;
+            document.getElementById('scoreWrong').innerText = wrongCount;
+
+            document.getElementById('resultsSummary').style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('restartBtnBottom').style.display = 'block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartQuiz() {
+            answersState.fill(null);
+            document.getElementById('resultsSummary').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('restartBtnBottom').style.display = 'none';
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize App
+        renderQuiz();
+    </script>
+</body>
+</html>
